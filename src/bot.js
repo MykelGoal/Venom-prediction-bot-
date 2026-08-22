@@ -31,7 +31,7 @@ const { start, help } = require('./commands/basic');
 const { live, next, table, scorers, h2h } = require('./commands/matches');
 const { predictCmd, tips } = require('./commands/predict');
 const { news } = require('./commands/news');
-const { autopost, status, broadcast } = require('./commands/admin');
+const { autopost, status, broadcast, record, settleNow } = require('./commands/admin');
 
 bot.start(start);
 bot.help(help);
@@ -46,6 +46,9 @@ bot.command('news', news);
 bot.command('autopost', autopost);
 bot.command('status', status);
 bot.command('broadcast', broadcast);
+bot.command('record', record);
+bot.command('settle', settleNow);
+bot.command('results', record); // alias
 
 // Inline callbacks
 require('./handlers/callbacks').register(bot);

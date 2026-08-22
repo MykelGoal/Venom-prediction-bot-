@@ -47,17 +47,22 @@ function help(ctx) {
 /table [league] — league standings
 /scorers [league] — top scorers
 /h2h [team1] vs [team2] — head to head
-/form [team] — last 5 form
 
 📰 <b>News</b>
 /news — latest football news
 /injuries [team] — injury updates
 /transfers [team] — transfer news
 
+📊 <b>Track Record</b>
+/record [today|week|month] — honest win/loss record
+
 ⚙️ <b>Owner</b>
 /autopost on/off — toggle 24/7 auto posts
+/settle — resolve pending tips now
 /status — bot & API status
-/broadcast — send message to all chats`;
+/broadcast — send message to all chats
+
+<b>🔒 Every tip is tracked. Wins and losses — nothing deleted.</b>`;
   return ctx.reply(t, { parse_mode: 'HTML' });
 }
 
