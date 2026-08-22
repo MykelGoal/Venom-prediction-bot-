@@ -57,4 +57,46 @@ async function broadcast(ctx) {
   return ctx.reply(`📢 Broadcast complete: ${sent} sent, ${failed} failed.`);
 }
 
-module.exports = { autopost, status, broadcast, isOwner };
+// ── Tip record / stats ───────────────────────────────────
+async function record(ctx) {
+  // Anyone in DM or group can see the record (transparency)
+  const tracker = require('../utils/tracker');
+  const period = (ctx.match?.[1] || 'all').toLowerCase();
+  let s, label;
+  if (period === 'today') { s = tracker.dailyStats(); label = "TODAY"; }
+  else if (period === 'week') { s = tracker.weeklyStats(); label = 'THIS WEEK'; }
+  else if (period === 'month') { s = tracker.monthlyStats(); label = 'THIS MONTH'; }
+  else { s = tracker.computeStats(); label = 'ALL TIME'; }
+
+  const t =
+`📊 <b>TIP RECORD — ${label}</b>
+
+✅ Won: <b>${s.won}</b>
+❌ Lost: <b>${s.lost}</b>
+⚪ Void: <b>${s.voids}</b>
+⏳ Pending: <b>${s.pending}</b>
+━━━━━━━━━━━━━━━
+🎯 Strike rate: <b>${s.strikeRate}%</b>
+💰 P/L (1u stakes): <b>${s.profit >= 0 ? '+' : ''}${s.profit} units</b>
+📈 Avg odds: <b>@${s.avgOdds}</b>
+
+<i>Losses are included. We don't delete picks.</i>`;
+  return ctx.reply(t, { parse_mode: 'HTML' });
+}
+
+async function settleNow(ctx) {
+  if (!isOwner(ctx.from.id)) return ctx.reply('⛔ Owner only.');
+  await ctx.reply('🔄 Settling pending tips...');
+  const autopost = require('../jobs/autopost');
+  // The settle job is internal; trigger it through the tick rotation by direct call
+  try {
+    const mod = require('../jobs/autopost');
+    // Expose settle: add to exports
+    await mod.runSettle();
+    ctx.reply('✅ Settle complete.');
+  } catch (e) {
+    ctx.reply('❌ ' + e.message);
+  }
+}
+
+module.exports = { autopost, status, broadcast, record, settleNow, isOwner };

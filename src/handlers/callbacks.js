@@ -73,8 +73,12 @@ function register(bot) {
 /news — latest headlines
 /injuries [team] — injury report
 /transfers [team] — transfer news
+/record [today|week|month] — transparent win/loss record
 /autopost on|off (owner)
-/status (owner)`,
+/settle (owner) — resolve pending tips now
+/status (owner)
+
+<b>Every tip is tracked honestly</b> — wins and losses. We never delete picks. That's the difference.`,
       { parse_mode: 'HTML' });
   });
 
@@ -105,6 +109,22 @@ function register(bot) {
     votes[id][ctx.match[1]]++;
     writeJSON('votes.json', votes);
     await ctx.answerCbQuery(`Thanks! 👍 ${votes[id].up}  👎 ${votes[id].down}`);
+  });
+
+  // ── Manual result marking (owner only) ─────────────────
+  bot.action(/^result_(tip_[a-zA-Z0-9]+)_(won|lost|void)$/, async (ctx) => {
+    if (String(ctx.from.id) !== String(process.env.OWNER_ID)) {
+      return ctx.answerCbQuery('Only the owner can mark results.', { show_alert: true });
+    }
+    const tracker = require('../utils/tracker');
+    const tip = tracker.allTips().find(t => t.id === ctx.match[1]);
+    if (!tip) return ctx.answerCbQuery('Tip not found.', { show_alert: true });
+    const status = ctx.match[2];
+    tracker.updateTip(tip.id, { status, result: status, settledAt: Date.now() });
+    await ctx.answerCbQuery(`Marked as ${status.toUpperCase()}`);
+    try {
+      await ctx.editMessageReplyMarkup({ inline_keyboard: [] });
+    } catch {}
   });
 }
 
